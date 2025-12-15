@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sana Özel Soru</title>
+    
+    <style>
+        /*
+        * CSS KODU: Görünüm, buton stilleri ve fotoğraf çerçevesi burada.
+        */
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #fce4ec; /* Romantik Pembe Arkaplan */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+        }
+
+        h1 {
+            color: #d81b60;
+            font-size: 2.5em;
+            margin-bottom: 40px;
+        }
+
+        /* Fotoğraf Alanı Stili */
+        #photo-container {
+            width: 300px; /* Fotoğraf genişliği */
+            height: 300px; /* Fotoğraf yüksekliği */
+            margin-bottom: 30px;
+            border-radius: 15px; /* Köşeleri yumuşatır */
+            overflow: hidden;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s; /* Animasyon geçişleri */
+        }
+
+        /* Fotoğrafın kendisi */
+        #main-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Resmi konteynere sığdırır */
+        }
+
+        #buttons {
+            display: flex;
+            gap: 30px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Evet Butonu Stili */
+        #yesBtn {
+            background-color: #4caf50; /* Yeşil */
+            color: white;
+        }
+
+        /* Hayır Butonu Stili */
+        #noBtn {
+            background-color: #f44336; /* Kırmızı */
+            color: white;
+        }
+
+        /* Sonuç Metni Stili */
+        #result {
+            margin-top: 50px;
+            color: #d81b60;
+            font-size: 3em;
+            font-weight: bold;
+            display: none; /* Başlangıçta gizli */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="photo-container">
+        <img id="main-photo" src="" alt="Sevgilimin fotoğrafı">
+    </div>
+    <h1 id="question">Beni Seviyor Musun, Sevgilim?</h1>
+
+    <div id="buttons">
+        <button class="btn" id="yesBtn">Evet</button>
+        <button class="btn" id="noBtn">Hayır</button>
+    </div>
+
+    <div id="result"></div>
+
+
+    <script>
+        /*
+        * JAVASCRIPT KODU: Etkileşimi yönetir.
+        */
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const questionText = document.getElementById('question');
+        const buttonsDiv = document.getElementById('buttons');
+        const resultDiv = document.getElementById('result');
+        const mainPhoto = document.getElementById('main-photo'); 
+        const photoContainer = document.getElementById('photo-container');
+
+        let noClickCount = 0;
+        let yesBtnSize = 1.2;
+        const MAX_NO_CLICKS = 5;
+
+        // 🚨 BURAYI KENDİ FOTOĞRAF URL'LERİNİZLE DEĞİŞTİRİN!
+        // (Toplam 5 fotoğraf linki olmalı)
+        const photoSources = [
+            "ROBLOX.JPEG", // 1. Tıklama
+            "FOTO1.JPEG", // 2. Tıklama
+            "FOTO.JPEG", // 3. Tıklama
+            "FOTO2.JPEG", // 4. Tıklama
+            "FOTO3.JPEG"  // 5. Tıklama
+        ];
+
+        // Hayır Tıklamaları İçin Özel Mesajlar
+        const customMessages = [
+            "Emin misin? Lütfen tekrar düşün! 😉", // (noClickCount = 1)
+            "Yanlış tıkladın herhalde canımm? 🤔", // (noClickCount = 2)
+            "Yanlış tıklama güzelimmm! 🥰", // (noClickCount = 3)
+            "Hayırdır sen ne ayaksın? 😠", // (noClickCount = 4)
+            "Son şansın! Cevap belli aslında. 😏" // (noClickCount = 5)
+        ];
+
+        // Başlangıçta ilk fotoğrafı yükle
+        mainPhoto.src = photoSources[0];
+
+        // --- EVET Butonu Tıklandığında ---
+        yesBtn.addEventListener('click', () => {
+            // Görünür elementleri gizle
+            buttonsDiv.style.display = 'none';
+            questionText.style.display = 'none';
+            photoContainer.style.display = 'none'; // Fotoğrafı gizle
+
+            // Sonucu göster
+            resultDiv.innerHTML = 'Bendeee seni seviyorum sevgilim! ❤️';
+            resultDiv.style.display = 'block';
+            document.body.style.backgroundColor = '#ff69b4';
+        });
+
+
+        // --- HAYIR Butonu Tıklandığında ---
+        noBtn.addEventListener('click', () => {
+            noClickCount++;
+
+            if (noClickCount <= MAX_NO_CLICKS) {
+                // EVET butonunu büyüt
+                yesBtnSize *= 1.4;
+                yesBtn.style.fontSize = yesBtnSize + 'em';
+                
+                // Mesajı değiştir
+                questionText.innerHTML = customMessages[noClickCount - 1]; 
+                
+                // Fotoğrafı değiştir ve küçültme efekti ver
+                if (noClickCount < photoSources.length) { // 1'den 4'e kadar olan tıklamalarda fotoğrafı değiştir
+                    mainPhoto.src = photoSources[noClickCount]; // Bir sonraki fotoğrafı yükle
+                    photoContainer.style.transform = `scale(${1 - noClickCount * 0.05})`;
+                } else if (noClickCount === photoSources.length) { // 5. tıklamada son fotoğrafı yükle
+                     mainPhoto.src = photoSources[noClickCount - 1]; // 5. fotoğrafı yükle
+                     photoContainer.style.transform = `scale(${1 - noClickCount * 0.05})`;
+                }
+
+
+            } 
+            
+            if (noClickCount >= MAX_NO_CLICKS) {
+                // --- LIMIT DOLDU (5. Tıklama ve Sonrası) ---
+
+                // Hayır butonunu gizle
+                noBtn.style.display = 'none';
+                
+                // Fotoğrafı gizle
+                photoContainer.style.display = 'none';
+
+                // Evet butonunu ekranı kaplayacak şekilde yap
+                yesBtn.style.position = 'fixed';
+                yesBtn.style.top = '0';
+                yesBtn.style.left = '0';
+                yesBtn.style.width = '100vw';
+                yesBtn.style.height = '100vh';
+                yesBtn.style.fontSize = '8em'; 
+                yesBtn.style.borderRadius = '0';
+                
+                yesBtn.innerHTML = 'EVET EVET EVET';
+                
+                questionText.innerHTML = "Başka seçeneğin yok ki! 😉";
+            }
+        });
+
+        // Başlangıçta EVET butonunun stilini ayarla
+        yesBtn.style.fontSize = yesBtnSize + 'em';
+    </script>
+
+</body>
+</html>
